@@ -1,11 +1,11 @@
-# PowerShell: مسح كاش Gradle ثم البناء
 Set-Location $PSScriptRoot
 
-# استخدم JDK المرفق مع Android Studio إن لم يكن JAVA_HOME مضبوطاً
-$jbr = "C:\Program Files\Android\Android Studio\jbr"
-if (-not $env:JAVA_HOME -and (Test-Path $jbr)) {
-    $env:JAVA_HOME = $jbr
-    Write-Host "Set JAVA_HOME to Android Studio JBR." -ForegroundColor Cyan
+$jbrPath = "C:\Program Files\Android\Android Studio\jbr"
+if (-not $env:JAVA_HOME) {
+    if (Test-Path $jbrPath) {
+        $env:JAVA_HOME = $jbrPath
+        Write-Host "Auto-detected JAVA_HOME: $jbrPath" -ForegroundColor Cyan
+    }
 }
 
 Write-Host "Cleaning Gradle transform cache..." -ForegroundColor Yellow
@@ -18,7 +18,11 @@ if (Test-Path $transforms) {
 }
 
 Write-Host "`nBuilding project..." -ForegroundColor Yellow
-& .\gradlew.bat clean assembleDebug --no-build-cache
+& .\gradlew.bat clean assembleDebug
 
-Write-Host "`nDone. Press Enter to exit."
-Read-Host
+if ($LASTEXITCODE -eq 0) {
+    Write-Host "`nBUILD SUCCESSFUL" -ForegroundColor Green
+} else {
+    Write-Host "`nBUILD FAILED" -ForegroundColor Red
+}
+Read-Host "Press Enter to exit"

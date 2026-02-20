@@ -8,14 +8,17 @@
 .gradle/
 build/
 **/build/
+!gradle/wrapper/gradle-wrapper.jar
 
 # Local configuration
 local.properties
 *.iml
 .idea/
 .DS_Store
+.env
+*.hprof
 
-# Keystore (لا ترفع مفاتيح التوقيع)
+# Keystore
 *.jks
 *.keystore
 
@@ -27,9 +30,22 @@ captures/
 /captures
 .externalNativeBuild
 .cxx
+.navigation/
+*.nav
+lint/intermediates/
+lint/generated/
+lint/outputs/
+lint/tmp/
+
+# OS
+Thumbs.db
+*~
 
 # Python (rl_training)
 rl_training/__pycache__/
 rl_training/output/
 rl_training/*.pyc
 *.pyc
+__pycache__/
+*.egg-info/
+.venv/

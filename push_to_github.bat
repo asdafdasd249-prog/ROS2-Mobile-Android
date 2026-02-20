@@ -1,26 +1,31 @@
 @echo off
 chcp 65001 >nul
-echo رفع مشروع FUSION للمراجعة (GitHub/GitLab)
-echo.
 cd /d "%~dp0"
+echo ========================================
+echo   Push FUSION project to GitHub/GitLab
+echo ========================================
+echo.
 
 if not exist .git (
-    echo تهيئة Git...
+    echo Initializing Git repository...
     git init
-    git add .
-    git commit -m "FUSION: فيوشن GPS + مستشعرات + RL لتصحيح الانجراف"
+    git add .gitignore build.gradle.kts settings.gradle.kts gradle.properties
+    git add gradlew gradlew.bat gradle/
+    git add app/ rl_training/ README.md REVIEW.md
+    git add *.bat *.ps1 *.txt *.md
+    git commit -m "FUSION: GPS + Sensors + RL drift correction"
     git branch -M main
     echo.
-    echo تم إنشاء المستودع المحلي. الآن أضف الرابط البعيد:
-    echo   git remote add origin https://github.com/اسمك/FUSION.git
-    echo ثم ارفع:
+    echo Local repository created. Now add remote:
+    echo   git remote add origin https://github.com/YOUR_USERNAME/FUSION.git
+    echo Then push:
     echo   git push -u origin main
     echo.
 ) else (
-    git add .
+    echo Repository already initialized.
     git status
     echo.
-    echo للتسجيل: git commit -m "تحديث"
-    echo للرفع:   git push origin main
+    echo To commit: git commit -am "update"
+    echo To push:   git push origin main
 )
 pause

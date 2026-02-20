@@ -1,18 +1,20 @@
-# تعليمات المراجعة — مشروع FUSION
+# Review Instructions - FUSION Project
 
-## وصف المشروع
+## Project Description
+Android app for sensor fusion with GPS, with RL-based drift correction when GPS signal is lost.
+
 تطبيق أندرويد لدمج المستشعرات مع GPS (فيوشن) مع تصحيح انجراف بالتعلم المعزز (RL) عند فقدان الإشارة.
 
-## مناطق تحتاج تركيز المراجع
-- **SensorFusion.kt**: دقة فلتر الاتجاه (Roll, Pitch, Yaw) وحساب Dead Reckoning.
-- **RLDriftCorrector.kt**: بناء متجه الحالة واستنتاج التصحيح (Δlat, Δlon).
-- **MainActivity.kt**: استخدام Fused Location Provider وربط المستشعرات بالفيوشن.
-- **صلاحيات الأندرويد**: ACCESS_FINE_LOCATION فقط، لا واي فاي ولا بلوتوث للموقع.
+## Key Areas for Review
+- **SensorFusion.kt**: Orientation filter accuracy (Roll, Pitch, Yaw) and Dead Reckoning calculation.
+- **RLDriftCorrector.kt**: State vector construction and correction inference (delta-lat, delta-lon).
+- **MainActivity.kt**: Fused Location Provider usage and sensor-to-fusion binding.
+- **Android Permissions**: ACCESS_FINE_LOCATION only, no WiFi or Bluetooth for location.
 
-## اصطلاحات
-- التعليقات والوثائق بالعربية والإنجليزية.
-- Kotlin، minSdk 24، compileSdk 33.
+## Conventions
+- Comments and documentation in Arabic and English.
+- Kotlin, minSdk 24, compileSdk 35.
 
-## تجاهل في المراجعة
-- مجلدات `build/`, `.gradle/`, مخرجات البناء.
-- ملفات `rl_training/output/` (مخرجات تدريب RL).
+## Ignore in Review
+- `build/`, `.gradle/`, build outputs.
+- `rl_training/output/` (RL training outputs).

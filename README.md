@@ -1,69 +1,90 @@
-# فيوشن — دمج المستشعرات مع GPS على الجوال
+# FUSION - Sensor Fusion with GPS on Mobile
 
-تطبيق أندرويد يدمج مستشعرات الهاتف (تسارع، جيروسكوب، بوصلة) مع GPS لعرض موقع واتجاه موحّد (فيوشن).
+> فيوشن — دمج المستشعرات مع GPS على الجوال
 
-## المكونات
+Android app that fuses phone sensors (accelerometer, gyroscope, compass) with GPS to display a unified position and orientation.
 
-- **فيوجن جوجل (Fused Location Provider)**: عند توفّر Google Play Services يُستخدم كأول مصدر للموقع — يدمج GPS مع الحساسات (أعلى دقة، مثل تطبيقات الخرائط). إن لم يتوفّر يُستخدم GPS الخام.
-- **SensorFusion**: دمجنا الخاص — فلتر تكميلي للاتجاه (Roll, Pitch, Yaw) وتقدير الموقع عند فقدان GPS (Dead Reckoning).
-- **RLDriftCorrector**: مصحح انجراف بالتعلم المعزز (RL) عند فقدان GPS.
-- **MainActivity**: قراءة المستشعرات والموقع (من FLP أو GPS) وعرض الموقع، الدقة (Accuracy)، والاتجاه.
+تطبيق أندرويد يدمج مستشعرات الهاتف (تسارع، جيروسكوب، بوصلة) مع GPS لعرض موقع واتجاه موحّد.
 
-## اختبار الفيوجن ومقارنة الدقة
+## Components / المكونات
 
-- **تطبيقنا:** يعرض "الموقع: فيوجن جوجل (GPS+حساسات)" عند استخدام FLP، و"الدقة: X m" (كلما أقلّ كان أفضل، مثلاً 3m = ممتاز).
-- **مقارنة مع GPSTest:** حمّل تطبيق **GPSTest** من Google Play لمقارنة الأقمار الصناعية وقوة الإشارة و Fused vs GNSS. لإبقاء الفيوجن "نقياً" (GPS + حساسات فقط) يمكن إيقاف الواي فاي والبلوتوث من إعدادات الهاتف.
+| Component | Description |
+|-----------|-------------|
+| **Fused Location Provider** | Uses Google Play Services FLP as primary location source (highest accuracy). Falls back to raw GPS if unavailable. |
+| **SensorFusion** | Custom complementary filter for orientation (Roll, Pitch, Yaw) and Dead Reckoning when GPS is lost. |
+| **RLDriftCorrector** | RL-based drift corrector that activates when GPS signal is lost. |
+| **MainActivity** | Reads sensors and location (FLP or GPS), displays position, accuracy, and orientation. |
 
-## التشغيل
+## Requirements
 
-1. فتح المشروع في Android Studio.
-2. منح صلاحية **الموقع** للتطبيق.
-3. تشغيل التطبيق على جهاز حقيقي (المستشعرات و GPS يعملان أفضل على الجهاز من المحاكي).
+- Android Studio (Arctic Fox or later)
+- JDK 17 (bundled with Android Studio as JBR)
+- Android SDK with minSdk 24, compileSdk 35
+- Physical device recommended (sensors + GPS work better than emulator)
 
-## البناء من سطر الأوامر (Windows)
+## Getting Started / التشغيل
 
-**الطريقة الأبسط:** انقر مرتين على **`build.bat`** داخل مجلد المشروع وانتظر حتى تظهر BUILD SUCCESSFUL.
+1. Open the project in Android Studio.
+2. Grant **Location** permission to the app.
+3. Run on a physical device for best sensor/GPS results.
 
-**من CMD يدوياً:**
+## Command-Line Build (Windows) / البناء من سطر الأوامر
+
+**Simplest way:** Double-click **`build.bat`** and wait for BUILD SUCCESSFUL.
+
+**Manual CMD:**
 ```cmd
-cd C:\Users\ZD\Desktop\FUSION
-set JAVA_HOME=C:\Program Files\Android\Android Studio\jbr
-set GRADLE_USER_HOME=C:\g
-gradlew.bat clean assembleDebug --no-build-cache
+cd /d <YOUR_PROJECT_PATH>
+gradlew.bat assembleDebug
 ```
 
-ملف الـ APK بعد النجاح: `app\build\outputs\apk\debug\app-debug.apk`
+APK output: `app\build\outputs\apk\debug\app-debug.apk`
 
-(ملف **كيف_تبني.txt** في المشروع يشرح الخطوات بالتفصيل.)
+See `docs/how_to_build.txt` for detailed steps.
 
-## التصحيح بالذكاء الاصطناعي (RL)
+## Testing Fusion Accuracy / اختبار الفيوجن
 
-عند **فقدان GPS** يُطبَّق مصحح الانجراف (RL): شبكة عصبية صغيرة تأخذ ميزات من المستشعرات والوقت منذ فقدان GPS وتُخرج تصحيحاً (Δlat, Δlon) لتحسين موقع Dead Reckoning.
+- The app displays "Fused Google (GPS+Sensors)" when using FLP, and accuracy in meters (lower is better, e.g. 3m = excellent).
+- Compare with **GPSTest** app from Google Play to compare satellite signals and Fused vs GNSS accuracy.
 
-### تدريب النموذج (Python)
+## RL Drift Correction / التصحيح بالذكاء الاصطناعي
 
-1. تثبيت المتطلبات:
+When **GPS is lost**, the RL drift corrector activates: a small neural network takes sensor features and time since GPS loss, outputting a correction (delta-lat, delta-lon) to improve Dead Reckoning position.
+
+### Training the Model (Python)
+
+1. Install dependencies:
    ```bash
    cd rl_training && pip install -r requirements.txt
    ```
-2. تشغيل التدريب (يُنشئ بيانات وهمية إن لم تُمرَّر بيانات حقيقية):
+2. Run training (generates synthetic data if no real data provided):
    ```bash
    python train_rl.py --steps 50000 --out-dir output
    ```
-3. نسخ ملف الأوزان إلى التطبيق:
-   - انسخ `rl_training/output/rl_weights.json` إلى `app/src/main/assets/rl_weights.json` (أنشئ مجلد `assets` إن لم يكن موجوداً).
-   - عند فتح التطبيق سيتم تحميل الأوزان تلقائياً وتفعيل مصحح RL عند فقدان GPS.
+3. Copy weights to the app:
+   - Copy `rl_training/output/rl_weights.json` to `app/src/main/assets/rl_weights.json`
+   - The app will automatically load weights and enable the RL corrector when GPS is lost.
 
-### بنية النموذج
+### Model Architecture
 
-- **الحالة (State)**: 12 قيمة (وقت منذ فقدان GPS، سرعة، اتجاه، إحصائيات تسارع/جيروسكوب، زوايا، سرعة قبل الفقدان).
-- **الإجراء (Action)**: تصحيح مستمر (Δlat, Δlon) محدود بـ ±0.0001 درجة.
-- **المكافأة**: سالب خطأ المسافة بين الموقع المصحح والموقع الحقيقي (GPS).
+- **State**: 12 features (time since GPS loss, speed, heading, accel/gyro stats, angles, pre-loss speed)
+- **Action**: Continuous correction (delta-lat, delta-lon) bounded to +/-0.0001 degrees
+- **Reward**: Negative distance error between corrected position and ground truth (GPS)
 
-للتدريب على بيانات حقيقية: سجّل مسارات (GPS + مستشعرات) ثم أنشئ `data_segments` ومرّرها لـ `FusionDriftEnv` في `train_rl.py`.
+For real-data training: record trajectories (GPS + sensors), create `data_segments`, and pass them to `FusionDriftEnv` in `train_rl.py`.
 
 ---
 
-## الاستخدام لاحقاً (طائرة بدون طيار)
+## Future Use (Drone) / الاستخدام لاحقاً
 
-يمكن استخدام نفس وحدة `SensorFusion` و `FusionState` و `RLDriftCorrector` في نظام التحكم الذي يعمل على الجوال: استدعاء `getFusionState()` واستخدام النتيجة في حلقة التحكم.
+The same `SensorFusion`, `FusionState`, and `RLDriftCorrector` modules can be used in a mobile-based drone control system: call `getFusionState()` and use the result in the control loop.
+
+## Build Scripts
+
+| Script | Purpose |
+|--------|---------|
+| `build.bat` | Quick debug build with auto-detected JAVA_HOME |
+| `build_short_path.ps1` | Build using short Gradle cache path (avoids Windows long path errors) |
+| `clean_and_build.bat` / `.ps1` | Clean Gradle transform cache then build |
+| `clean_gradle_cache.ps1` | Full cache clean + build with dependency refresh |
+| `scripts/set_gradle_cache.bat` | Set GRADLE_USER_HOME to C:\g (one-time setup) |
