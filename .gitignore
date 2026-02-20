@@ -1,0 +1,35 @@
+# Built application files
+*.apk
+*.aar
+*.ap_
+*.aab
+
+# Gradle
+.gradle/
+build/
+**/build/
+
+# Local configuration
+local.properties
+*.iml
+.idea/
+.DS_Store
+
+# Keystore (لا ترفع مفاتيح التوقيع)
+*.jks
+*.keystore
+
+# Logs
+*.log
+captures/
+
+# Android Studio
+/captures
+.externalNativeBuild
+.cxx
+
+# Python (rl_training)
+rl_training/__pycache__/
+rl_training/output/
+rl_training/*.pyc
+*.pyc

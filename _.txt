@@ -1,0 +1,44 @@
+========================================
+  كيف تبني مشروع FUSION وتثبت التطبيق
+========================================
+
+1) البناء (إنشاء ملف APK)
+   -----------------------
+   • من مستكشف الملفات: انقر مرتين على الملف:
+     build.bat
+
+   • أو من CMD (وليس PowerShell):
+     cd /d C:\Users\ZD\Desktop\FUSION
+     set JAVA_HOME=C:\Program Files\Android\Android Studio\jbr
+     set GRADLE_USER_HOME=C:\g
+     gradlew.bat clean assembleDebug --no-build-cache
+
+   انتظر حتى تظهر: BUILD SUCCESSFUL
+
+2) مكان ملف التطبيق (APK)
+   -----------------------
+   بعد النجاح ستجد الملف هنا:
+   FUSION\app\build\outputs\apk\debug\app-debug.apk
+
+3) تثبيت على الجوال
+   -----------------
+   • وصّل الجوال بالكمبيوتر (USB) وفعّل "USB debugging"
+   • من CMD (نفس المجلد):
+     set JAVA_HOME=C:\Program Files\Android\Android Studio\jbr
+     set GRADLE_USER_HOME=C:\g
+     gradlew.bat installDebug
+
+   أو انسخ app-debug.apk إلى الجوال وثبّته يدوياً.
+
+4) البناء من داخل Android Studio (بعد أخطاء transforms / NoSuchFileException)
+   --------------------------------------------------------------------------
+   • شغّل مرة واحدة (انقر مرتين): تعيين_مسار_كاش_Gradle.bat
+   • أغلق Android Studio بالكامل ثم أعد فتح المشروع
+   • File → Invalidate Caches → Invalidate and Restart
+   • بعد إعادة التشغيل: File → Sync Project with Gradle Files ثم Build → Rebuild Project
+
+5) إذا فشل البناء
+   ---------------
+   • تأكد أن Android Studio مثبت وأن المسار صحيح:
+     C:\Program Files\Android\Android Studio\jbr
+   • جرّب تشغيل build.bat بضغطة يمين → "تشغيل كمسؤول"
